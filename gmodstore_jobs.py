@@ -352,6 +352,23 @@ def check(cfg, dry_run=False):
     print(f"[{stamp}] проверено {len(jobs)}, новых {len(new)}, отправлено {sent}")
 
 
+def ping(cfg, dry_run=False):
+    """Тестовое сообщение + пример самого свежего подходящего заказа (даже если уже был)."""
+    deliver(cfg, "✅ <b>Бот подключён.</b>\nНиже пример того, как будут выглядеть заказы.", dry_run)
+    for job in list_jobs(cfg["pages_to_scan"]):
+        if CLOSED_RX.search(job["title"]):
+            continue
+        details = job_details(job["url"])
+        score, plus, _ = score_job(job["title"], details["description"], job.get("category", ""))
+        if score >= cfg["min_score"]:
+            tr_title = translate(job["title"], cfg["translate_to"])
+            tr_desc = translate(short(details["description"], 3000), cfg["translate_to"])
+            deliver(cfg, format_message(job, details, tr_title, tr_desc, cfg, plus), dry_run)
+            print(f"пример отправлен: {job['title']}")
+            return
+    deliver(cfg, "Подходящих заказов на первых страницах сейчас нет.", dry_run)
+
+
 def test_filter(cfg):
     jobs = list_jobs(1)
     for job in jobs:
@@ -370,6 +387,7 @@ def main():
     ap.add_argument("--once", action="store_true", help="одна проверка и выход")
     ap.add_argument("--dry-run", action="store_true", help="печатать в консоль вместо Telegram")
     ap.add_argument("--test", action="store_true", help="показать, как фильтр оценивает 1-ю страницу")
+    ap.add_argument("--ping", action="store_true", help="отправить тестовое сообщение и пример заказа")
     args = ap.parse_args()
     cfg = load_config()
 
@@ -377,7 +395,18 @@ def main():
         test_filter(cfg)
         return
     if not args.dry_run and not (cfg["telegram_bot_token"] and cfg["telegram_chat_id"]):
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("ОШИБКА: секреты TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы или пустые "
+                  "(Settings → Secrets and variables → Actions).")
+            sys.exit(1)
         print("Telegram не настроен в config.json — заказы будут выводиться в консоль.")
+    if args.ping:
+        try:
+            ping(cfg, args.dry_run)
+        except Exception as e:
+            print(f"ОШИБКА: {e}")
+            sys.exit(1)
+        return
 
     while True:
         try:

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/5 * * * *"   # каждые 5 минут (GitHub может запускать с опозданием)
   workflow_dispatch:         # кнопка "Run workflow" для ручного запуска
+    inputs:
+      test_message:
+        description: "Отправить тестовое сообщение и пример заказа"
+        type: boolean
+        default: false
 
 permissions:
   contents: write            # чтобы сохранять seen_jobs.json обратно в репозиторий
@@ -29,7 +34,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python gmodstore_jobs.py --once
+        run: |
+          if [ "${{ inputs.test_message }}" = "true" ]; then
+            python gmodstore_jobs.py --ping
+          else
+            python gmodstore_jobs.py --once
+          fi
 
       - name: Сохранить список отправленных заказов
         if: always()
