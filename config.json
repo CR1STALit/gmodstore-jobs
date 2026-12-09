@@ -2,10 +2,21 @@
   "telegram_bot_token": "",
   "telegram_chat_id": "",
   "check_interval_minutes": 5,
+  "sources": {
+    "gmodstore": true,
+    "fivem": true,
+    "redm": true,
+    "roblox": true,
+    "kwork": true,
+    "fl": true
+  },
+  "ru_boards_filter": "all",
   "pages_to_scan": 2,
+  "kwork_pages": 3,
   "first_run_days": 7,
+  "max_age_days": 14,
+  "max_per_run": 10,
   "translate_to": "ru",
   "min_score": 2,
-  "min_budget": 0,
   "description_max_chars": 900
 }
