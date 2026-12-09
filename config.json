@@ -1,0 +1,11 @@
+{
+  "telegram_bot_token": "",
+  "telegram_chat_id": "",
+  "check_interval_minutes": 5,
+  "pages_to_scan": 2,
+  "first_run_days": 7,
+  "translate_to": "ru",
+  "min_score": 2,
+  "min_budget": 0,
+  "description_max_chars": 900
+}

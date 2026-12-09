@@ -1,0 +1,47 @@
+name: GmodStore jobs -> Telegram
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # каждые 5 минут (GitHub может запускать с опозданием)
+  workflow_dispatch:         # кнопка "Run workflow" для ручного запуска
+
+permissions:
+  contents: write            # чтобы сохранять seen_jobs.json обратно в репозиторий
+
+concurrency:
+  group: gmodstore-jobs
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install requests
+
+      - name: Проверить новые заказы
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python gmodstore_jobs.py --once
+
+      - name: Сохранить список отправленных заказов
+        if: always()
+        run: |
+          [ -f seen_jobs.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add seen_jobs.json
+          if git diff --cached --quiet; then
+            echo "изменений нет"
+          else
+            git commit -m "update seen jobs"
+            git pull --rebase
+            git push
+          fi
