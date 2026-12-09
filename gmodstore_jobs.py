@@ -67,7 +67,13 @@ CODE_KEYWORDS = {
     r"\bsam\b": 1, r"\binventory\b": 1, r"\bf4 ?menu\b": 2, r"\bscoreboard\b": 2,
     r"\bloading ?screen\b": 1, r"\bdonat(e|ion) (system|store)\b": 2, r"\bnpc(s)?\b": 1,
     r"\bnetworking\b": 2, r"\bbackend\b": 3, r"\bfrontend\b": 2, r"\bfull[- ]?stack\b": 3,
+    r"\b(ui ?/? ?ux|uix|uiux)\b": 2, r"\bweapon ?base\b": 3, r"\bskill ?tree\b": 2,
+    r"\bauction house\b": 2, r"\bclockwork\b": 2, r"\bscripter(s)?\b": 3,
 }
+
+# если в НАЗВАНИИ есть такие слова, категорию автора не учитываем (её часто ставят наугад)
+STRONG_TITLE_RX = re.compile(r"\b(lua|glua|developer|dev|coder|programmer|scripter|script|helix|nutscript|"
+                             r"clockwork|schema|plugin|hud|vgui|derma|ui ?/? ?ux|uiux|weapon ?base)\b")
 
 NON_CODE_KEYWORDS = {
     r"\bmap(per|pers|ping|s)?\b": 3, r"\bhammer\b": 2, r"\bvmf\b": 3, r"\bbsp\b": 2,
@@ -109,7 +115,8 @@ def score_job(title: str, description: str, category: str):
             minus.append(re.search(rx, desc_l).group(0))
     cat = (category or "").lower()
     score += CODE_CATEGORIES.get(cat, 0) * 2
-    score -= NON_CODE_CATEGORIES.get(cat, 0) * 2
+    if not STRONG_TITLE_RX.search(title_l):
+        score -= NON_CODE_CATEGORIES.get(cat, 0) * 2
     return score, plus, minus
 
 
